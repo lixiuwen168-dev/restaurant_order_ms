@@ -1,0 +1,1 @@
+export default { app: { name: 'Table & Thyme', tagline: 'Restaurant operations, made easy' }, nav: { menu: 'Menu', orders: 'Orders', pos: 'Point of sale', kitchen: 'Kitchen display', admin: 'Admin dashboard' } }

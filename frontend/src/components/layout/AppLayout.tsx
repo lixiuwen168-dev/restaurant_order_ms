@@ -1,0 +1,3 @@
+import { Link, Outlet } from 'react-router-dom'
+import { UtensilsCrossed } from 'lucide-react'
+export function AppLayout() { return <div className="min-h-screen"><header className="border-b border-[var(--color-border)] bg-[var(--color-surface)]"><div className="page-shell flex h-16 items-center justify-between"><Link to="/" className="flex items-center gap-2 font-bold"><span className="grid size-9 place-items-center rounded-xl bg-brand text-white"><UtensilsCrossed size={19} /></span>Table & Thyme</Link><span className="text-sm text-[var(--color-muted)]">Restaurant operations</span></div></header><main><Outlet /></main></div> }

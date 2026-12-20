@@ -1,0 +1,4 @@
+import { ArrowLeft, Construction } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Card } from '../../components/ui/Card'
+export function ScreenPlaceholder({ title, description }: { title: string; description: string }) { return <div className="page-shell py-12"><Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-brand"><ArrowLeft size={16} /> All areas</Link><Card className="mx-auto mt-10 max-w-2xl p-8 sm:p-10"><span className="grid size-12 place-items-center rounded-2xl bg-orange-100 text-brand"><Construction size={24} /></span><h1 className="mt-5 text-3xl font-extrabold">{title}</h1><p className="mt-2 text-[var(--color-muted)]">{description}</p><div className="mt-7 rounded-xl border border-dashed border-[var(--color-border)] p-5 text-sm text-[var(--color-muted)]">This route and feature folder are ready for implementation.</div></Card></div> }
