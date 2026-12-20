@@ -1,0 +1,37 @@
+#!/bin/sh
+
+set -e
+
+zero_oid=0000000000000000000000000000000000000000
+
+while read -r local_ref local_oid remote_ref remote_oid; do
+  [ "$local_oid" = "$zero_oid" ] && continue
+
+  if [ "$remote_oid" = "$zero_oid" ]; then
+    if git rev-parse "$local_oid^" >/dev/null 2>&1; then
+      range="$(git rev-parse "$local_oid^")..$local_oid"
+    else
+      range="$local_oid"
+    fi
+  else
+    range="$remote_oid..$local_oid"
+  fi
+
+  changed_files="$(git diff-tree --no-commit-id --name-only -r $range 2>/dev/null || true)"
+  for file in $changed_files; do
+    case "$file" in
+      .env|.env.*|*/.env|*/.env.*)
+        if [ "$file" != ".env.example" ] && [ "${file##*/}" != ".env.example" ]; then
+          echo "Push blocked: environment/secret file '$file' is not allowed."
+          exit 1
+        fi
+        ;;
+      *.pem|*.key|*.p12|*.pfx|*.jks|*.keystore|secrets/*|*/secrets/*)
+        echo "Push blocked: sensitive file '$file' is not allowed."
+        exit 1
+        ;;
+    esac
+  done
+done
+
+exit 0
