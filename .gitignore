@@ -1,3 +1,4 @@
+# Environment & secret files
 .env
 .env.*
 !.env.example
@@ -5,14 +6,53 @@
 **/.env.*
 !**/.env.example
 .env.*.local
-**/node_modules/
-**/dist/
-backend/target/
+
+# Certificates, private keys & keystores
 *.pem
 *.key
+*.crt
+*.csr
+*.der
 *.p12
 *.pfx
 *.jks
 *.keystore
 secrets/
 **/secrets/
+
+# Logs, dumps, backups & local database data
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.dump
+*.bak
+*.backup
+*.sqlite
+*.sqlite3
+*.db
+pgdata/
+**/pgdata/
+
+# Dependencies & build artifacts
+**/node_modules/
+**/dist/
+**/build/
+**/coverage/
+backend/target/
+*.class
+*.jar
+*.war
+!.mvn/wrapper/maven-wrapper.jar
+
+# OS & IDE temporary files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
