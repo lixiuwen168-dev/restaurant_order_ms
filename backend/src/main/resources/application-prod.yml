@@ -1,0 +1,21 @@
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-minutes: ${JWT_EXP_MINUTES:480}
+  cors-origins: ${CORS_ORIGINS}
+  seed-demo-users: false

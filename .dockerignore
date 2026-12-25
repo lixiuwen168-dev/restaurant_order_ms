@@ -1,0 +1,29 @@
+# Git & docs
+.git
+.github
+.githooks
+.vscode
+*.md
+!README.md
+
+# Secrets & local environments
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+
+# Dependencies & build output
+**/node_modules
+**/dist
+**/build
+**/target
+*.log
+*.tsbuildinfo
+pgdata/

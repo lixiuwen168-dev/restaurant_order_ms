@@ -1,28 +1,49 @@
 services:
   db:
-    image: postgres:16
+    image: postgres:16-alpine
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     environment:
       POSTGRES_DB: ${DB_NAME:-restaurant_oms}
       POSTGRES_USER: ${DB_USER:-restaurant}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-restaurant}
-    ports: ["5432:5432"]
-    volumes: [pgdata:/var/lib/postgresql/data]
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - oms_net
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-restaurant} -d ${DB_NAME:-restaurant_oms}"]
       interval: 5s
+      timeout: 5s
       retries: 10
+
   backend:
     build: ./backend
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     depends_on:
-      db: { condition: service_healthy }
+      db:
+        condition: service_healthy
     environment:
       DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-restaurant_oms}
       DB_USER: ${DB_USER:-restaurant}
-      DB_PASSWORD: ${DB_PASSWORD:-restaurant}
-      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-long-random-string-at-least-32-bytes}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 characters)}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
       SEED_DEMO_USERS: ${SEED_DEMO_USERS:-true}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-Passw0rd!123}
-    ports: ["${API_PORT:-8081}:8080"]
+    ports:
+      - "127.0.0.1:${API_PORT:-8081}:8080"
+    networks:
+      - oms_net
+
 volumes:
   pgdata:
+
+networks:
+  oms_net:
+    driver: bridge
