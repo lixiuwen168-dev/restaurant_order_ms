@@ -45,7 +45,7 @@ jobs:
       matrix:
         include:
           - language: java-kotlin
-            build-mode: autobuild
+            build-mode: manual
           - language: javascript-typescript
             build-mode: none
     steps:
@@ -54,11 +54,24 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up Java 21 (for Java CodeQL)
+        if: matrix.language == 'java-kotlin'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
+
+      - name: Build backend for CodeQL
+        if: matrix.language == 'java-kotlin'
+        run: mvn -B -f backend/pom.xml compile -DskipTests
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
@@ -83,13 +96,9 @@ jobs:
           cache: "npm"
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Install dependencies
+      - name: Audit dependencies (lockfile only)
         working-directory: frontend
-        run: npm ci
-
-      - name: Audit dependencies
-        working-directory: frontend
-        run: npm audit --audit-level=high
+        run: npm audit --package-lock-only --audit-level=high
 
   container-scan:
     name: Docker Image Scan (Trivy)
@@ -107,7 +116,7 @@ jobs:
         run: docker build -t oms-backend:scan ./backend
 
       - name: Scan image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: oms-backend:scan
           format: sarif
@@ -117,6 +126,6 @@ jobs:
 
       - name: Upload Trivy results to GitHub Security
         uses: github/codeql-action/upload-sarif@v3
-        if: always()
+        if: ${{ !cancelled() && hashFiles('trivy-results.sarif') != '' }}
         with:
           sarif_file: trivy-results.sarif
